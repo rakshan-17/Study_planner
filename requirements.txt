@@ -1,0 +1,11 @@
+flask==3.0.0
+flask-cors==4.0.0
+flask-jwt-extended==4.6.0
+bcrypt==4.1.2
+pdfplumber==0.10.3
+sentence-transformers==2.7.0
+numpy==1.26.4
+groq==0.9.0
+transformers==4.40.0
+torch==2.2.2
+--extra-index-url https://download.pytorch.org/whl/cpu

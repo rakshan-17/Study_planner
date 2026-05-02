@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyMind AI — Smart Study Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ink:        #0d0f14;
+      --ink-2:      #1a1d26;
+      --ink-3:      #252836;
+      --ink-4:      #353849;
+      --muted:      #6b7280;
+      --muted-2:    #9ca3af;
+      --border:     rgba(255,255,255,0.07);
+      --border-2:   rgba(255,255,255,0.12);
+      --accent:     #6f5ef9;
+      --accent-2:   #8b7bfb;
+      --accent-glow:rgba(111,94,249,0.25);
+      --mint:       #0fbf9f;
+      --amber:      #f59e0b;
+      --rose:       #f43f5e;
+      --surface:    rgba(255,255,255,0.03);
+      --surface-2:  rgba(255,255,255,0.06);
+      --surface-3:  rgba(255,255,255,0.09);
+      --text:       #e8eaf0;
+      --text-2:     #a8adb8;
+      --radius:     14px;
+      --radius-sm:  8px;
+      --radius-lg:  20px;
+      --transition: 0.2s cubic-bezier(0.4,0,0.2,1);
+    }
+    html, body { height: 100%; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--ink);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    #root { min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* ── Scrollbar ───────────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--ink-4); border-radius: 99px; }
+
+    /* ── Typography ──────────────────────────────────────────────────── */
+    .font-syne { font-family: 'Syne', sans-serif; }
+    .font-mono  { font-family: 'JetBrains Mono', monospace; }
+
+    /* ── Utility ─────────────────────────────────────────────────────── */
+    .flex      { display: flex; }
+    .flex-col  { flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center  { justify-content: center; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
+    .gap-6 { gap: 24px; }
+    .w-full { width: 100%; }
+    .text-sm { font-size: 13px; }
+    .text-xs { font-size: 11px; letter-spacing: 0.04em; }
+    .text-muted { color: var(--muted-2); }
+    .rounded { border-radius: var(--radius); }
+    .relative { position: relative; }
+    .overflow-hidden { overflow: hidden; }
+
+    /* ── Page layout ─────────────────────────────────────────────────── */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ─────────────────────────────────────────────────────── */
+    .sidebar {
+      background: var(--ink-2);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .sidebar-logo {
+      padding: 0 20px 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .sidebar-logo h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .sidebar-logo span { color: var(--accent); }
+    .sidebar-logo p {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .nav-section { padding: 0 12px; margin-bottom: 8px; }
+    .nav-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0 8px;
+      margin-bottom: 6px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: var(--transition);
+      color: var(--text-2);
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      margin-bottom: 2px;
+    }
+    .nav-item:hover { background: var(--surface-2); color: var(--text); }
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(111,94,249,0.18), rgba(111,94,249,0.08));
+      color: var(--accent-2);
+      border: 1px solid rgba(111,94,249,0.2);
+    }
+    .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .sidebar-bottom {
+      margin-top: auto;
+      padding: 16px 12px 0;
+      border-top: 1px solid var(--border);
+    }
+    .user-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .user-card:hover { background: var(--surface-2); }
+    .avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-size: 13px; font-weight: 700;
+      flex-shrink: 0;
+    }
+    .user-info p { font-size: 13px; font-weight: 500; }
+    .user-info span { font-size: 11px; color: var(--muted); }
+
+    /* ── Main area ───────────────────────────────────────────────────── */
+    .main {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .topbar {
+      padding: 16px 32px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(13,15,20,0.8);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .page-content {
+      padding: 32px;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .page-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+    }
+    .page-subtitle { font-size: 14px; color: var(--text-2); margin-bottom: 28px; }
+
+    /* ── Cards ───────────────────────────────────────────────────────── */
+    .card {
+      background: var(--ink-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      transition: var(--transition);
+    }
+    .card:hover { border-color: var(--border-2); }
+    .card-sm { padding: 16px; border-radius: var(--radius); }
+    .card-grid {
+      display: grid;
+      gap: 16px;
+    }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+    /* ── Stat card ───────────────────────────────────────────────────── */
+    .stat-card {
+      background: var(--ink-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 80px; height: 80px;
+      border-radius: 0 0 0 80px;
+      opacity: 0.06;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 8px; }
+    .stat-value { font-family: 'Syne', sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -0.04em; }
+    .stat-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* ── Buttons ─────────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 18px;
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      border: none;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn svg { width: 15px; height: 15px; }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-2); transform: translateY(-1px); box-shadow: 0 6px 20px var(--accent-glow); }
+    .btn-ghost { background: var(--surface-2); color: var(--text); }
+    .btn-ghost:hover { background: var(--surface-3); }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border-2); }
+    .btn-outline:hover { background: var(--surface-2); }
+    .btn-danger { background: rgba(244,63,94,0.12); color: var(--rose); border: 1px solid rgba(244,63,94,0.2); }
+    .btn-danger:hover { background: rgba(244,63,94,0.2); }
+    .btn-sm { padding: 6px 12px; font-size: 13px; }
+    .btn-lg { padding: 13px 28px; font-size: 15px; border-radius: 11px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+    .btn-loading::after {
+      content: '';
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Form elements ───────────────────────────────────────────────── */
+    .field { margin-bottom: 18px; }
+    .field label { display: block; font-size: 13px; font-weight: 500; color: var(--text-2); margin-bottom: 7px; }
+    .input {
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--ink-3);
+      border: 1px solid var(--border-2);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: var(--transition);
+    }
+    .input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .input::placeholder { color: var(--muted); }
+    select.input { appearance: none; cursor: pointer; }
+    textarea.input { resize: vertical; min-height: 80px; }
+
+    /* ── Badge ───────────────────────────────────────────────────────── */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+    .badge-purple { background: rgba(111,94,249,0.15); color: var(--accent-2); }
+    .badge-mint   { background: rgba(15,191,159,0.12); color: var(--mint); }
+    .badge-amber  { background: rgba(245,158,11,0.12); color: var(--amber); }
+    .badge-rose   { background: rgba(244,63,94,0.12);  color: var(--rose); }
+    .badge-muted  { background: var(--surface-2); color: var(--muted-2); }
+
+    /* ── Tabs ────────────────────────────────────────────────────────── */
+    .tabs { display: flex; gap: 4px; background: var(--ink-3); border-radius: 10px; padding: 4px; margin-bottom: 24px; }
+    .tab {
+      flex: 1; padding: 8px 14px;
+      border-radius: 7px;
+      font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: var(--transition);
+      text-align: center; color: var(--muted-2);
+      border: none; background: transparent;
+    }
+    .tab.active { background: var(--ink-2); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+    .tab:hover:not(.active) { color: var(--text); }
+
+    /* ── File drop zone ─────────────────────────────────────────────── */
+    .dropzone {
+      border: 2px dashed var(--border-2);
+      border-radius: var(--radius-lg);
+      padding: 48px 32px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      background: var(--surface);
+    }
+    .dropzone:hover, .dropzone.active {
+      border-color: var(--accent);
+      background: rgba(111,94,249,0.05);
+    }
+    .dropzone-icon {
+      width: 52px; height: 52px;
+      background: rgba(111,94,249,0.12);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+    }
+    .dropzone-icon svg { width: 24px; height: 24px; color: var(--accent-2); }
+
+    /* ── Progress bar ────────────────────────────────────────────────── */
+    .progress-bar {
+      height: 6px;
+      background: var(--ink-3);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent), var(--mint));
+      transition: width 0.5s ease;
+    }
+
+    /* ── Chat UI ─────────────────────────────────────────────────────── */
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 80px);
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .message { display: flex; gap: 12px; max-width: 78%; }
+    .message.user { align-self: flex-end; flex-direction: row-reverse; }
+    .message.assistant { align-self: flex-start; }
+    .msg-bubble {
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .message.user .msg-bubble {
+      background: linear-gradient(135deg, var(--accent), #8b6dfc);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .message.assistant .msg-bubble {
+      background: var(--ink-3);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+    .msg-avatar {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+    .chat-input-area {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      background: var(--ink-2);
+    }
+    .chat-input-row { display: flex; gap: 10px; align-items: flex-end; }
+    .chat-input {
+      flex: 1;
+      background: var(--ink-3);
+      border: 1px solid var(--border-2);
+      border-radius: 12px;
+      padding: 11px 16px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      outline: none;
+      resize: none;
+      max-height: 120px;
+      transition: var(--transition);
+    }
+    .chat-input:focus { border-color: var(--accent); }
+
+    /* ── Question card ───────────────────────────────────────────────── */
+    .question-card {
+      background: var(--ink-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      transition: var(--transition);
+    }
+    .question-card:hover { border-color: var(--border-2); }
+    .question-text { font-size: 15px; font-weight: 500; margin-bottom: 12px; line-height: 1.5; }
+    .answer-block {
+      background: var(--ink-3);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--text-2);
+      line-height: 1.6;
+    }
+
+    /* ── Test UI ─────────────────────────────────────────────────────── */
+    .test-progress {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .test-dot {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--ink-3);
+      border: 2px solid var(--border-2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+    .test-dot.answered  { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .test-dot.skipped   { background: rgba(245,158,11,0.15); border-color: var(--amber); color: var(--amber); }
+    .test-dot.current   { border-color: var(--mint); color: var(--mint); }
+    .test-area { max-width: 720px; margin: 0 auto; }
+    .test-question-num { font-size: 12px; color: var(--muted); margin-bottom: 8px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+    .test-question-text { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 20px; line-height: 1.4; }
+    .test-answer-input {
+      width: 100%;
+      min-height: 120px;
+      background: var(--ink-3);
+      border: 1px solid var(--border-2);
+      border-radius: var(--radius);
+      padding: 16px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      outline: none;
+      resize: vertical;
+      transition: var(--transition);
+    }
+    .test-answer-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .mic-btn {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: var(--ink-3);
+      border: 1px solid var(--border-2);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+      color: var(--muted-2);
+    }
+    .mic-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .mic-btn.recording { background: rgba(244,63,94,0.12); border-color: var(--rose); color: var(--rose); animation: pulse 1s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(244,63,94,0.3); } 50% { box-shadow: 0 0 0 8px rgba(244,63,94,0); } }
+
+    /* ── Score report ────────────────────────────────────────────────── */
+    .score-circle {
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif;
+      background: conic-gradient(var(--accent) var(--pct), var(--ink-3) 0);
+      position: relative;
+    }
+    .score-circle::after {
+      content: '';
+      position: absolute;
+      width: 94px; height: 94px;
+      background: var(--ink-2);
+      border-radius: 50%;
+    }
+    .score-inner { position: relative; z-index: 1; text-align: center; }
+    .score-num { font-size: 26px; font-weight: 800; }
+    .score-denom { font-size: 12px; color: var(--muted); }
+    .report-section { margin-bottom: 24px; }
+    .report-section h3 { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .report-item {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: flex; align-items: flex-start; gap: 8px;
+      margin-bottom: 6px;
+    }
+    .report-item.strength { background: rgba(15,191,159,0.08); color: var(--mint); }
+    .report-item.weakness { background: rgba(244,63,94,0.08); color: var(--rose); }
+    .report-item.improve  { background: rgba(245,158,11,0.08); color: var(--amber); }
+    .q-eval-card {
+      background: var(--ink-3);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 10px;
+      border-left: 3px solid var(--border-2);
+    }
+    .q-eval-card.correct { border-left-color: var(--mint); }
+    .q-eval-card.incorrect { border-left-color: var(--rose); }
+
+    /* ── Auth page ───────────────────────────────────────────────────── */
+    .auth-page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 480px;
+    }
+    .auth-left {
+      background: linear-gradient(145deg, #0d0f14 0%, #14101f 50%, #0a1420 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 60px;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-left::before {
+      content: '';
+      position: absolute;
+      top: -100px; left: -100px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(111,94,249,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .auth-left::after {
+      content: '';
+      position: absolute;
+      bottom: -100px; right: -100px;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(15,191,159,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .auth-hero { position: relative; z-index: 1; max-width: 420px; }
+    .auth-hero h2 { font-family: 'Syne', sans-serif; font-size: 40px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.15; margin-bottom: 20px; }
+    .auth-hero p { font-size: 16px; color: var(--text-2); line-height: 1.7; margin-bottom: 32px; }
+    .feature-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-2);
+      border-radius: 99px;
+      padding: 8px 14px;
+      font-size: 13px; color: var(--text-2);
+      margin: 4px;
+    }
+    .feature-pill svg { width: 14px; height: 14px; color: var(--accent-2); }
+    .auth-right {
+      background: var(--ink-2);
+      display: flex; align-items: center; justify-content: center;
+      padding: 48px;
+      border-left: 1px solid var(--border);
+    }
+    .auth-form { width: 100%; max-width: 380px; }
+    .auth-form h3 { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+    .auth-form p { font-size: 14px; color: var(--muted); margin-bottom: 32px; }
+
+    /* ── Animations ──────────────────────────────────────────────────── */
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .fade-up { animation: fadeUp 0.35s ease forwards; }
+    .fade-in { animation: fadeIn 0.25s ease forwards; }
+
+    /* ── Model selector ──────────────────────────────────────────────── */
+    .model-toggle {
+      display: flex;
+      gap: 6px;
+      background: var(--ink-3);
+      border-radius: 8px;
+      padding: 4px;
+    }
+    .model-btn {
+      padding: 5px 12px;
+      border-radius: 5px;
+      font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: var(--transition);
+      border: none;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.03em;
+    }
+    .model-btn.active { background: var(--accent); color: #fff; }
+    .model-btn:not(.active) { background: transparent; color: var(--muted); }
+    .model-btn:hover:not(.active) { color: var(--text); }
+
+    /* ── Toast-like notifications ────────────────────────────────────── */
+    .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      background: var(--ink-3);
+      border: 1px solid var(--border-2);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13px;
+      display: flex; align-items: center; gap: 10px;
+      animation: fadeUp 0.25s ease;
+      min-width: 260px;
+    }
+    .toast.success { border-left: 3px solid var(--mint); }
+    .toast.error   { border-left: 3px solid var(--rose); }
+    .toast.info    { border-left: 3px solid var(--accent); }
+
+    /* ── Empty state ─────────────────────────────────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+    .empty-state svg { width: 48px; height: 48px; margin: 0 auto 16px; opacity: 0.3; display: block; }
+    .empty-state h3 { font-size: 16px; font-weight: 600; color: var(--text-2); margin-bottom: 6px; }
+    .empty-state p { font-size: 13px; }
+
+    /* ── Divider ─────────────────────────────────────────────────────── */
+    .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+    /* ── Modal ───────────────────────────────────────────────────────── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 100;
+      animation: fadeIn 0.2s ease;
+    }
+    .modal {
+      background: var(--ink-2);
+      border: 1px solid var(--border-2);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      width: 90%;
+      max-width: 500px;
+      max-height: 85vh;
+      overflow-y: auto;
+      animation: fadeUp 0.25s ease;
+    }
+    .modal h2 { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .modal .close-btn { position: absolute; top: 20px; right: 20px; background: var(--surface-2); border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; color: var(--muted); transition: var(--transition); display: flex; align-items: center; justify-content: center; }
+    .modal .close-btn:hover { background: var(--surface-3); color: var(--text); }
+
+    /* ── Responsive ──────────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .auth-page { grid-template-columns: 1fr; }
+      .auth-left { display: none; }
+      .grid-4 { grid-template-columns: repeat(2,1fr); }
+      .grid-3 { grid-template-columns: repeat(2,1fr); }
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.3/babel.min.js"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback, createContext, useContext } = React;
+
+/* ──────────────────────── API Client ──────────────────────────────── */
+const API_BASE = "http://localhost:5000/api";
+const api = {
+  token: localStorage.getItem("sm_token") || "",
+  setToken(t) { this.token = t; localStorage.setItem("sm_token", t); },
+  clearToken() { this.token = ""; localStorage.removeItem("sm_token"); },
+  async req(method, path, body, isForm = false) {
+    const headers = { Authorization: `Bearer ${this.token}` };
+    if (!isForm) headers["Content-Type"] = "application/json";
+    const res = await fetch(`${API_BASE}${path}`, {
+      method,
+      headers,
+      body: isForm ? body : body ? JSON.stringify(body) : undefined
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Request failed");
+    return data;
+  },
+  get: (path) => api.req("GET", path),
+  post: (path, body) => api.req("POST", path, body),
+  del: (path) => api.req("DELETE", path),
+  upload: (path, fd) => api.req("POST", path, fd, true)
+};
+
+/* ──────────────────────── Toast System ─────────────────────────────── */
+const ToastCtx = createContext(null);
+function ToastProvider({ children }) {
+  const [toasts, setToasts] = useState([]);
+  const show = useCallback((msg, type = "info") => {
+    const id = Date.now();
+    setToasts(t => [...t, { id, msg, type }]);
+    setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 3500);
+  }, []);
+  return (
+    <ToastCtx.Provider value={show}>
+      {children}
+      <div className="toast-container">
+        {toasts.map(t => (
+          <div key={t.id} className={`toast ${t.type}`}>
+            {t.type === "success" ? "✓" : t.type === "error" ? "✗" : "i"} {t.msg}
+          </div>
+        ))}
+      </div>
+    </ToastCtx.Provider>
+  );
+}
+const useToast = () => useContext(ToastCtx);
+
+/* ──────────────────────── Auth Context ─────────────────────────────── */
+const AuthCtx = createContext(null);
+function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    if (api.token) {
+      api.get("/auth/me").then(u => { setUser(u); setLoading(false); })
+        .catch(() => { api.clearToken(); setLoading(false); });
+    } else setLoading(false);
+  }, []);
+  const login = async (email, password) => {
+    const d = await api.post("/auth/login", { email, password });
+    api.setToken(d.token);
+    setUser(d.user);
+    return d.user;
+  };
+  const register = async (name, email, password) => {
+    const d = await api.post("/auth/register", { name, email, password });
+    api.setToken(d.token);
+    setUser(d.user);
+    return d.user;
+  };
+  const logout = () => { api.clearToken(); setUser(null); };
+  return (
+    <AuthCtx.Provider value={{ user, loading, login, register, logout }}>
+      {children}
+    </AuthCtx.Provider>
+  );
+}
+const useAuth = () => useContext(AuthCtx);
+
+/* ──────────────────────── SVG Icons ─────────────────────────────────── */
+const Icon = ({ name, size = 16 }) => {
+  const icons = {
+    home: <><rect x="3" y="11" width="7" height="10" rx="1"/><path d="M14 11v10"/><path d="M1 11l10-8 10 8"/></>,
+    book: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></>,
+    upload: <><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></>,
+    chat: <><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></>,
+    list: <><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></>,
+    test: <><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></>,
+    chart: <><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></>,
+    logout: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></>,
+    send: <><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></>,
+    mic: <><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></>,
+    plus: <><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></>,
+    trash: <><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></>,
+    star: <><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></>,
+    file: <><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></>,
+    zap: <><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></>,
+    brain: <><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.66z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.66z"/></>,
+    check: <><polyline points="20 6 9 17 4 12"/></>,
+    x: <><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></>,
+    edit: <><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></>,
+    skip: <><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></>,
+    award: <><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></>,
+  };
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      {icons[name]}
+    </svg>
+  );
+};
+
+/* ──────────────────────── Model Toggle ─────────────────────────────── */
+function ModelToggle({ value, onChange }) {
+  return (
+    <div className="model-toggle">
+      {["groq","transformers"].map(m => (
+        <button key={m} className={`model-btn ${value === m ? "active" : ""}`}
+          onClick={() => onChange(m)}>
+          {m === "groq" ? "⚡ GROQ" : "🤗 HF"}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ──────────────────────── Auth Page ─────────────────────────────────── */
+function AuthPage() {
+  const [mode, setMode] = useState("login");
+  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [loading, setLoading] = useState(false);
+  const { login, register } = useAuth();
+  const toast = useToast();
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      if (mode === "login") await login(form.email, form.password);
+      else await register(form.name, form.email, form.password);
+    } catch (err) {
+      toast(err.message, "error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const features = [
+    { icon: "brain", text: "RAG-powered memory across semesters" },
+    { icon: "zap",   text: "Groq & Transformers AI models" },
+    { icon: "test",  text: "Auto-generate questions from PDFs" },
+    { icon: "award", text: "Detailed performance analytics" },
+  ];
+
+  return (
+    <div className="auth-page">
+      <div className="auth-left">
+        <div className="auth-hero fade-up">
+          <div style={{marginBottom:24}}>
+            <span style={{fontFamily:"'Syne',sans-serif",fontSize:13,fontWeight:700,letterSpacing:"0.15em",textTransform:"uppercase",color:"var(--accent-2)",background:"rgba(111,94,249,0.12)",padding:"5px 12px",borderRadius:"99px"}}>Final Year Project</span>
+          </div>
+          <h2>Your AI-powered<br/><span style={{color:"var(--accent)"}}>Study Mind</span></h2>
+          <p>Upload your study materials, generate questions, get tested, and track your progress across your entire academic journey.</p>
+          <div style={{display:"flex",flexWrap:"wrap",gap:"6px"}}>
+            {features.map(f => (
+              <div key={f.text} className="feature-pill">
+                <Icon name={f.icon} size={14}/>
+                {f.text}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="auth-right">
+        <div className="auth-form fade-up">
+          <div style={{marginBottom:32}}>
+            <h1 style={{fontFamily:"'Syne',sans-serif",fontSize:20,fontWeight:800,marginBottom:4}}>
+              Study<span style={{color:"var(--accent)"}}>Mind</span>
+            </h1>
+            <span style={{fontSize:11,color:"var(--muted)",letterSpacing:"0.08em",textTransform:"uppercase"}}>AI Study Planner</span>
+          </div>
+
+          <h3>{mode === "login" ? "Welcome back" : "Create account"}</h3>
+          <p>{mode === "login" ? "Sign in to continue your learning journey." : "Start your AI-powered study journey."}</p>
+
+          <div className="tabs">
+            <button className={`tab ${mode==="login"?"active":""}`} onClick={()=>setMode("login")}>Sign In</button>
+            <button className={`tab ${mode==="register"?"active":""}`} onClick={()=>setMode("register")}>Sign Up</button>
+          </div>
+
+          <form onSubmit={submit}>
+            {mode === "register" && (
+              <div className="field">
+                <label>Full Name</label>
+                <input className="input" type="text" placeholder="Your name"
+                  value={form.name} onChange={e=>setForm({...form,name:e.target.value})} required />
+              </div>
+            )}
+            <div className="field">
+              <label>Email</label>
+              <input className="input" type="email" placeholder="you@example.com"
+                value={form.email} onChange={e=>setForm({...form,email:e.target.value})} required />
+            </div>
+            <div className="field">
+              <label>Password</label>
+              <input className="input" type="password" placeholder={mode==="register"?"At least 6 characters":"••••••••"}
+                value={form.password} onChange={e=>setForm({...form,password:e.target.value})} required />
+            </div>
+            <button type="submit" className={`btn btn-primary btn-lg w-full ${loading?"btn-loading":""}`}
+              disabled={loading} style={{marginTop:8}}>
+              {!loading && (mode === "login" ? "Sign In" : "Create Account")}
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ──────────────────────── Sidebar ───────────────────────────────────── */
+function Sidebar({ page, setPage }) {
+  const { user, logout } = useAuth();
+  const initials = user?.name?.split(" ").map(n=>n[0]).join("").toUpperCase().slice(0,2) || "U";
+
+  const nav = [
+    { id:"dashboard", label:"Dashboard", icon:"home" },
+    { id:"documents", label:"Documents", icon:"upload" },
+    { id:"questions", label:"Questions", icon:"list" },
+    { id:"test",      label:"Take Test",  icon:"test" },
+    { id:"history",   label:"Test History", icon:"chart" },
+    { id:"chat",      label:"AI Chatbot",  icon:"chat" },
+  ];
+
+  return (
+    <aside className="sidebar">
+      <div className="sidebar-logo">
+        <h1 className="font-syne">Study<span>Mind</span></h1>
+        <p>AI Study Planner</p>
+      </div>
+
+      <div className="nav-section">
+        <div className="nav-label">Navigation</div>
+        {nav.map(n => (
+          <div key={n.id} className={`nav-item ${page===n.id?"active":""}`}
+               onClick={() => setPage(n.id)}>
+            <Icon name={n.icon} />
+            {n.label}
+          </div>
+        ))}
+      </div>
+
+      <div className="sidebar-bottom">
+        <div className="user-card" onClick={logout}>
+          <div className="avatar" style={{background: user?.avatar_color || "#6366f1"}}>
+            {initials}
+          </div>
+          <div className="user-info">
+            <p>{user?.name}</p>
+            <span>Sign out</span>
+          </div>
+          <Icon name="logout" size={14} />
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+/* ──────────────────────── Dashboard ─────────────────────────────────── */
+function Dashboard({ setPage }) {
+  const { user } = useAuth();
+  const [stats, setStats] = useState(null);
+  useEffect(() => {
+    api.get("/test/stats").then(setStats).catch(()=>{});
+  }, []);
+
+  const time = new Date().getHours();
+  const greeting = time < 12 ? "Good morning" : time < 17 ? "Good afternoon" : "Good evening";
+
+  return (
+    <div className="page-content fade-up">
+      <div style={{marginBottom:32}}>
+        <div className="page-title">{greeting}, {user?.name?.split(" ")[0]} 👋</div>
+        <div className="page-subtitle">Here's your learning overview for today.</div>
+      </div>
+
+      <div className="card-grid grid-4" style={{marginBottom:24}}>
+        {[
+          { label:"Tests Taken", val: stats?.total_tests ?? "–", sub:"Total completed", icon:"test", color:"var(--accent)" },
+          { label:"Avg Score", val: stats?.avg_score ? `${stats.avg_score.toFixed(1)}/10` : "–", sub:"Across all tests", icon:"star", color:"var(--amber)" },
+          { label:"Questions", val: stats?.total_questions ?? "–", sub:"Generated so far", icon:"list", color:"var(--mint)" },
+          { label:"Documents", val: stats?.total_documents ?? "–", sub:"PDFs uploaded", icon:"file", color:"var(--rose)" },
+        ].map((s,i) => (
+          <div key={i} className="stat-card fade-up" style={{animationDelay:`${i*0.07}s`}}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:12}}>
+              <div className="stat-label">{s.label}</div>
+              <div style={{width:34,height:34,borderRadius:9,background:`${s.color}18`,display:"flex",alignItems:"center",justifyContent:"center",color:s.color}}>
+                <Icon name={s.icon} size={15}/>
+              </div>
+            </div>
+            <div className="stat-value">{s.val}</div>
+            <div className="stat-sub">{s.sub}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="card-grid grid-2">
+        <div className="card">
+          <h3 className="font-syne" style={{fontSize:15,fontWeight:700,marginBottom:16}}>Recent Tests</h3>
+          {stats?.recent_tests?.length ? stats.recent_tests.map((t,i) => (
+            <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"10px 0",borderBottom:"1px solid var(--border)"}}>
+              <div>
+                <div style={{fontSize:13,fontWeight:500}}>{t.title}</div>
+                <div style={{fontSize:11,color:"var(--muted)",marginTop:2}}>{t.completed_at?.slice(0,10)}</div>
+              </div>
+              <div style={{fontFamily:"'Syne',sans-serif",fontSize:16,fontWeight:700,color: t.score>=7?"var(--mint)":t.score>=5?"var(--amber)":"var(--rose)"}}>
+                {t.score}/10
+              </div>
+            </div>
+          )) : (
+            <div style={{color:"var(--muted)",fontSize:13,padding:"20px 0",textAlign:"center"}}>No tests yet. Take your first test!</div>
+          )}
+        </div>
+
+        <div className="card">
+          <h3 className="font-syne" style={{fontSize:15,fontWeight:700,marginBottom:16}}>Quick Actions</h3>
+          {[
+            { icon:"upload",label:"Upload Study Material",page:"documents",color:"var(--accent)" },
+            { icon:"list",  label:"Generate Questions",   page:"documents",color:"var(--mint)" },
+            { icon:"test",  label:"Start a Test",         page:"test",     color:"var(--amber)" },
+            { icon:"chat",  label:"Ask AI Chatbot",       page:"chat",     color:"var(--rose)" },
+          ].map((a,i) => (
+            <div key={i} onClick={()=>setPage(a.page)}
+              style={{display:"flex",alignItems:"center",gap:12,padding:"11px 12px",borderRadius:10,cursor:"pointer",transition:"var(--transition)",marginBottom:6,background:"var(--surface)"}}
+              onMouseOver={e=>e.currentTarget.style.background="var(--surface-2)"}
+              onMouseOut={e=>e.currentTarget.style.background="var(--surface)"}>
+              <div style={{width:32,height:32,borderRadius:8,background:`${a.color}18`,display:"flex",alignItems:"center",justifyContent:"center",color:a.color}}>
+                <Icon name={a.icon} size={14}/>
+              </div>
+              <span style={{fontSize:13,fontWeight:500}}>{a.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ──────────────────────── Documents Page ────────────────────────────── */
+function DocumentsPage() {
+  const toast = useToast();
+  const [docs, setDocs] = useState([]);
+  const [uploading, setUploading] = useState(false);
+  const [generating, setGenerating] = useState(null);
+  const [model, setModel] = useState("groq");
+  const [dragOver, setDragOver] = useState(false);
+  const fileRef = useRef();
+  const [form, setForm] = useState({ subject:"", semester:"", doc_type:"study", num_questions:10 });
+
+  const loadDocs = () => api.get("/upload/documents").then(setDocs).catch(()=>{});
+  useEffect(()=>{ loadDocs(); },[]);
+
+  const handleDrop = (e) => {
+    e.preventDefault(); setDragOver(false);
+    const file = e.dataTransfer.files[0];
+    if (file) uploadFile(file);
+  };
+
+  const uploadFile = async (file) => {
+    if (!file.name.endsWith(".pdf")) { toast("Only PDF files are supported","error"); return; }
+    setUploading(true);
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("subject", form.subject);
+    fd.append("semester", form.semester);
+    fd.append("doc_type", form.doc_type);
+    try {
+      const d = await api.upload("/upload/document", fd);
+      toast(`"${d.filename}" uploaded — ${d.chunks} chunks indexed!`, "success");
+      loadDocs();
+    } catch(e) { toast(e.message, "error"); }
+    finally { setUploading(false); }
+  };
+
+  const generateQs = async (docId) => {
+    setGenerating(docId);
+    try {
+      const d = await api.post("/questions/generate", { doc_id: docId, num_questions: form.num_questions, model });
+      toast(`Generated ${d.count} questions!`, "success");
+    } catch(e) { toast(e.message, "error"); }
+    finally { setGenerating(null); }
+  };
+
+  const deleteDoc = async (docId) => {
+    if (!confirm("Delete this document and all its questions?")) return;
+    try { await api.del(`/upload/documents/${docId}`); loadDocs(); toast("Document deleted","success"); }
+    catch(e) { toast(e.message,"error"); }
+  };
+
+  return (
+    <div className="page-content fade-up">
+      <div className="page-title">Documents</div>
+      <div className="page-subtitle">Upload PDFs to start generating questions and tests.</div>
+
+      <div className="card-grid grid-2" style={{marginBottom:24}}>
+        <div>
+          <div
+            className={`dropzone ${dragOver?"active":""}`}
+            onClick={()=>fileRef.current.click()}
+            onDrop={handleDrop}
+            onDragOver={e=>{e.preventDefault();setDragOver(true);}}
+            onDragLeave={()=>setDragOver(false)}>
+            <div className="dropzone-icon"><Icon name="upload" size={24}/></div>
+            {uploading
+              ? <p style={{color:"var(--accent)"}}>Processing PDF…</p>
+              : <>
+                  <p style={{fontWeight:600,marginBottom:4}}>Drop your PDF here</p>
+                  <p className="text-sm text-muted">or click to browse — study material or question bank</p>
+                </>
+            }
+            <input ref={fileRef} type="file" accept=".pdf" style={{display:"none"}}
+              onChange={e=>e.target.files[0] && uploadFile(e.target.files[0])}/>
+          </div>
+        </div>
+
+        <div className="card">
+          <h3 style={{fontFamily:"'Syne',sans-serif",fontSize:14,fontWeight:700,marginBottom:16}}>Upload Settings</h3>
+          <div className="field">
+            <label>Document Type</label>
+            <select className="input" value={form.doc_type} onChange={e=>setForm({...form,doc_type:e.target.value})}>
+              <option value="study">Study Material</option>
+              <option value="questionbank">Question Bank</option>
+            </select>
+          </div>
+          <div className="field">
+            <label>Subject (optional)</label>
+            <input className="input" placeholder="e.g. Data Structures" value={form.subject}
+              onChange={e=>setForm({...form,subject:e.target.value})}/>
+          </div>
+          <div className="field">
+            <label>Semester (optional)</label>
+            <input className="input" placeholder="e.g. Sem 5" value={form.semester}
+              onChange={e=>setForm({...form,semester:e.target.value})}/>
+          </div>
+          <div className="field">
+            <label>Questions to generate: {form.num_questions}</label>
+            <input type="range" min="5" max="20" value={form.num_questions}
+              onChange={e=>setForm({...form,num_questions:+e.target.value})}
+              style={{width:"100%",accentColor:"var(--accent)"}}/>
+          </div>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+            <span style={{fontSize:12,color:"var(--muted)"}}>AI Model</span>
+            <ModelToggle value={model} onChange={setModel}/>
+          </div>
+        </div>
+      </div>
+
+      {docs.length === 0 ? (
+        <div className="empty-state">
+          <Icon name="file" size={48}/>
+          <h3>No documents yet</h3>
+          <p>Upload your first PDF to get started.</p>
+        </div>
+      ) : (
+        <div className="card-grid grid-2">
+          {docs.map(doc => (
+            <div key={doc.id} className="card">
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:12}}>
+                <div style={{display:"flex",gap:10,alignItems:"center"}}>
+                  <div style={{width:38,height:38,borderRadius:10,background:"rgba(111,94,249,0.12)",display:"flex",alignItems:"center",justifyContent:"center",color:"var(--accent-2)",flexShrink:0}}>
+                    <Icon name="file" size={18}/>
+                  </div>
+                  <div>
+                    <div style={{fontSize:14,fontWeight:600,marginBottom:2,maxWidth:180,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{doc.original_name}</div>
+                    <div style={{fontSize:11,color:"var(--muted)"}}>
+                      {doc.chunk_count} chunks · {doc.uploaded_at?.slice(0,10)}
+                    </div>
+                  </div>
+                </div>
+                <button className="btn btn-danger btn-sm" onClick={()=>deleteDoc(doc.id)}>
+                  <Icon name="trash" size={12}/>
+                </button>
+              </div>
+
+              <div style={{display:"flex",gap:6,marginBottom:12,flexWrap:"wrap"}}>
+                <span className={`badge ${doc.doc_type==="study"?"badge-purple":"badge-amber"}`}>
+                  {doc.doc_type === "study" ? "Study" : "Question Bank"}
+                </span>
+                {doc.subject && <span className="badge badge-muted">{doc.subject}</span>}
+                {doc.semester && <span className="badge badge-muted">{doc.semester}</span>}
+              </div>
+
+              <button
+                className={`btn btn-primary btn-sm w-full ${generating===doc.id?"btn-loading":""}`}
+                onClick={()=>generateQs(doc.id)}
+                disabled={generating === doc.id}>
+                {generating !== doc.id && <><Icon name="zap" size={13}/> Generate {form.num_questions} Questions</>}
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ──────────────────────── Questions Page ────────────────────────────── */
+function QuestionsPage() {
+  const toast = useToast();
+  const [questions, setQuestions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [modifying, setModifying] = useState(null);
+  const [modInput, setModInput] = useState("");
+  const [activeQ, setActiveQ] = useState(null);
+  const [model, setModel] = useState("groq");
+  const [expanded, setExpanded] = useState({});
+  const [showMod, setShowMod] = useState(null);
+
+  useEffect(()=>{
+    api.get("/questions/all").then(d=>{setQuestions(d);setLoading(false);}).catch(()=>setLoading(false));
+  },[]);
+
+  const modify = async (qId) => {
+    if (!modInput.trim()) return;
+    setModifying(qId);
+    try {
+      const d = await api.post(`/questions/modify/${qId}`, { modification: modInput, model });
+      setQuestions(qs => qs.map(q => q.id === qId ? {...q, [`answer_${d.field_updated?.includes("short")?"short":"detailed"}`]: d.modified_answer, answer: d.field_updated === "answer" ? d.modified_answer : q.answer} : q));
+      toast("Answer modified!","success");
+      setShowMod(null); setModInput("");
+    } catch(e) { toast(e.message,"error"); }
+    finally { setModifying(null); }
+  };
+
+  const deleteQ = async (qId) => {
+    try { await api.del(`/questions/${qId}`); setQuestions(qs=>qs.filter(q=>q.id!==qId)); toast("Deleted","success"); }
+    catch(e) { toast(e.message,"error"); }
+  };
+
+  if (loading) return <div className="page-content"><div style={{color:"var(--muted)"}}>Loading questions…</div></div>;
+
+  return (
+    <div className="page-content fade-up">
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:24}}>
+        <div>
+          <div className="page-title">Questions</div>
+          <div className="page-subtitle">{questions.length} questions generated from your documents.</div>
+        </div>
+        <ModelToggle value={model} onChange={setModel}/>
+      </div>
+
+      {questions.length === 0 ? (
+        <div className="empty-state">
+          <Icon name="list" size={48}/>
+          <h3>No questions yet</h3>
+          <p>Upload a document and generate questions first.</p>
+        </div>
+      ) : questions.map(q => (
+        <div key={q.id} className="question-card" style={{marginBottom:12}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:8}}>
+            <div style={{display:"flex",gap:6}}>
+              <span className={`badge ${q.difficulty==="easy"?"badge-mint":q.difficulty==="hard"?"badge-rose":"badge-amber"}`}>{q.difficulty}</span>
+              {q.topic && <span className="badge badge-muted">{q.topic}</span>}
+              {q.subject && <span className="badge badge-purple">{q.subject}</span>}
+            </div>
+            <div style={{display:"flex",gap:6}}>
+              <button className="btn btn-ghost btn-sm" onClick={()=>{setShowMod(showMod===q.id?null:q.id);setModInput("");}}>
+                <Icon name="edit" size={12}/> Modify
+              </button>
+              <button className="btn btn-danger btn-sm" onClick={()=>deleteQ(q.id)}>
+                <Icon name="trash" size={12}/>
+              </button>
+            </div>
+          </div>
+
+          <div className="question-text">{q.question}</div>
+
+          <div className="answer-block" style={{cursor:"pointer"}}
+            onClick={()=>setExpanded({...expanded,[q.id]:!expanded[q.id]})}>
+            <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
+              <span style={{fontSize:11,fontWeight:700,letterSpacing:"0.08em",textTransform:"uppercase",color:"var(--accent-2)"}}>Answer</span>
+              <span style={{fontSize:11,color:"var(--muted)"}}>{expanded[q.id]?"Hide":"Show"}</span>
+            </div>
+            {expanded[q.id] && <p>{q.answer}</p>}
+            {expanded[q.id] && q.answer_short && <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--border)"}}><span style={{fontSize:11,color:"var(--muted)"}}>SHORT:</span><p style={{marginTop:4}}>{q.answer_short}</p></div>}
+            {expanded[q.id] && q.answer_detailed && <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--border)"}}><span style={{fontSize:11,color:"var(--muted)"}}>DETAILED:</span><p style={{marginTop:4}}>{q.answer_detailed}</p></div>}
+          </div>
+
+          {showMod === q.id && (
+            <div style={{marginTop:12,background:"var(--ink-3)",borderRadius:10,padding:14}}>
+              <div style={{fontSize:12,color:"var(--muted)",marginBottom:8}}>Modification request (e.g. "make it shorter", "add an example", "more detailed")</div>
+              <div style={{display:"flex",gap:8}}>
+                <input className="input" style={{flex:1}} placeholder="How to modify this answer?"
+                  value={modInput} onChange={e=>setModInput(e.target.value)}
+                  onKeyDown={e=>e.key==="Enter"&&modify(q.id)}/>
+                <button className={`btn btn-primary btn-sm ${modifying===q.id?"btn-loading":""}`}
+                  onClick={()=>modify(q.id)} disabled={modifying===q.id}>
+                  {modifying!==q.id&&"Apply"}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ──────────────────────── Test Page ─────────────────────────────────── */
+function TestPage() {
+  const toast = useToast();
+  const [phase, setPhase] = useState("setup"); // setup | active | result
+  const [docs, setDocs] = useState([]);
+  const [selectedDoc, setSelectedDoc] = useState("");
+  const [numQ, setNumQ] = useState(10);
+  const [model, setModel] = useState("groq");
+  const [testId, setTestId] = useState(null);
+  const [questions, setQuestions] = useState([]);
+  const [current, setCurrent] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [recording, setRecording] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult] = useState(null);
+  const mediaRef = useRef(null);
+  const recognitionRef = useRef(null);
+
+  useEffect(()=>{
+    api.get("/upload/documents").then(setDocs).catch(()=>{});
+  },[]);
+
+  const startTest = async () => {
+    setCreating(true);
+    try {
+      const d = await api.post("/test/create", {
+        doc_id: selectedDoc || null,
+        num_questions: numQ,
+        title: `Test – ${new Date().toLocaleDateString()}`
+      });
+      const qs = await api.get(`/test/${d.test_id}/questions`);
+      setTestId(d.test_id);
+      setQuestions(qs.questions);
+      setAnswers({});
+      setCurrent(0);
+      setPhase("active");
+    } catch(e) { toast(e.message,"error"); }
+    finally { setCreating(false); }
+  };
+
+  const toggleMic = () => {
+    if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+      toast("Speech recognition not supported in this browser","error"); return;
+    }
+    if (recording) {
+      recognitionRef.current?.stop(); setRecording(false); return;
+    }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const rec = new SR();
+    rec.continuous = true; rec.interimResults = false; rec.lang = "en-US";
+    rec.onresult = (e) => {
+      const transcript = Array.from(e.results).map(r=>r[0].transcript).join(" ");
+      const qId = questions[current]?.id;
+      setAnswers(a => ({...a, [qId]: (a[qId] || "") + " " + transcript}));
+    };
+    rec.onend = () => setRecording(false);
+    rec.start(); recognitionRef.current = rec; setRecording(true);
+  };
+
+  const submitTest = async () => {
+    setSubmitting(true);
+    const answersObj = {};
+    questions.forEach(q => {
+      answersObj[q.id] = answers[q.id] || "__skipped__";
+    });
+    try {
+      const d = await api.post(`/test/${testId}/submit`, { answers: answersObj, model });
+      setResult(d);
+      setPhase("result");
+    } catch(e) { toast(e.message,"error"); }
+    finally { setSubmitting(false); }
+  };
+
+  const q = questions[current];
+  const qId = q?.id;
+
+  /* Setup Phase */
+  if (phase === "setup") return (
+    <div className="page-content fade-up" style={{maxWidth:600,margin:"0 auto"}}>
+      <div className="page-title">Start a Test</div>
+      <div className="page-subtitle">Configure your test settings and begin.</div>
+
+      <div className="card">
+        <div className="field">
+          <label>Select Document (optional)</label>
+          <select className="input" value={selectedDoc} onChange={e=>setSelectedDoc(e.target.value)}>
+            <option value="">All documents (random)</option>
+            {docs.map(d=><option key={d.id} value={d.id}>{d.original_name} {d.subject?`(${d.subject})`:""}</option>)}
+          </select>
+        </div>
+        <div className="field">
+          <label>Number of Questions: {numQ}</label>
+          <input type="range" min="5" max="20" value={numQ} onChange={e=>setNumQ(+e.target.value)}
+            style={{width:"100%",accentColor:"var(--accent)"}}/>
+          <div style={{display:"flex",justifyContent:"space-between",fontSize:11,color:"var(--muted)",marginTop:4}}>
+            <span>5</span><span>10</span><span>15</span><span>20</span>
+          </div>
+        </div>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:24}}>
+          <span style={{fontSize:13,color:"var(--muted)"}}>AI Model for evaluation</span>
+          <ModelToggle value={model} onChange={setModel}/>
+        </div>
+        <div style={{background:"var(--ink-3)",borderRadius:10,padding:16,marginBottom:20}}>
+          <div style={{fontSize:12,color:"var(--muted)",marginBottom:8,fontWeight:600,letterSpacing:"0.06em",textTransform:"uppercase"}}>How it works</div>
+          {["Questions are selected from your generated question bank","Type your answers or use the microphone","Skip questions you're unsure about","After the test, get detailed AI feedback"].map((s,i)=>(
+            <div key={i} style={{display:"flex",gap:8,alignItems:"flex-start",marginBottom:6}}>
+              <div style={{width:18,height:18,borderRadius:50,background:"rgba(111,94,249,0.15)",color:"var(--accent-2)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:10,fontWeight:700,flexShrink:0}}>{i+1}</div>
+              <span style={{fontSize:13,color:"var(--text-2)"}}>{s}</span>
+            </div>
+          ))}
+        </div>
+        <button className={`btn btn-primary btn-lg w-full ${creating?"btn-loading":""}`}
+          onClick={startTest} disabled={creating}>
+          {!creating && <><Icon name="test" size={16}/> Begin Test</>}
+        </button>
+      </div>
+    </div>
+  );
+
+  /* Active Test Phase */
+  if (phase === "active" && q) return (
+    <div className="page-content fade-up">
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}}>
+        <div>
+          <div style={{fontSize:13,fontWeight:600,color:"var(--muted)"}}>
+            Question {current+1} of {questions.length}
+          </div>
+          <div style={{marginTop:4}}>
+            <div className="progress-bar" style={{width:240}}>
+              <div className="progress-fill" style={{width:`${((current+1)/questions.length)*100}%`}}/>
+            </div>
+          </div>
+        </div>
+        <button className={`btn btn-primary ${submitting?"btn-loading":""}`}
+          onClick={submitTest} disabled={submitting}>
+          {!submitting&&<><Icon name="check" size={14}/> Finish & Score</>}
+        </button>
+      </div>
+
+      <div className="test-progress" style={{flexWrap:"wrap",gap:6}}>
+        {questions.map((q2,i)=>(
+          <div key={i} className={`test-dot ${i===current?"current":answers[q2.id]&&answers[q2.id]!=="__skipped__"?"answered":answers[q2.id]==="__skipped__"?"skipped":""}`}
+            onClick={()=>setCurrent(i)}>{i+1}</div>
+        ))}
+      </div>
+
+      <div className="test-area">
+        <div className="test-question-num">
+          <span className={`badge ${q.difficulty==="easy"?"badge-mint":q.difficulty==="hard"?"badge-rose":"badge-amber"}`}>{q.difficulty}</span>
+          {q.topic && <span className="badge badge-muted" style={{marginLeft:6}}>{q.topic}</span>}
+        </div>
+        <div className="test-question-text">{q.question}</div>
+
+        <div style={{display:"flex",gap:10,alignItems:"flex-start",marginBottom:16}}>
+          <textarea className="test-answer-input" style={{flex:1}}
+            placeholder="Type your answer here…"
+            value={answers[qId] === "__skipped__" ? "" : answers[qId] || ""}
+            onChange={e=>setAnswers({...answers,[qId]:e.target.value})}/>
+          <button className={`mic-btn ${recording?"recording":""}`} onClick={toggleMic}
+            title={recording?"Stop recording":"Start voice input"}>
+            <Icon name="mic" size={16}/>
+          </button>
+        </div>
+
+        <div style={{display:"flex",gap:8}}>
+          {current > 0 &&
+            <button className="btn btn-outline" onClick={()=>setCurrent(c=>c-1)}>← Back</button>}
+          <button className="btn btn-ghost" onClick={()=>{setAnswers({...answers,[qId]:"__skipped__"});if(current<questions.length-1)setCurrent(c=>c+1);}}>
+            <Icon name="skip" size={14}/> Skip
+          </button>
+          {current < questions.length-1 ? (
+            <button className="btn btn-primary" onClick={()=>setCurrent(c=>c+1)} style={{marginLeft:"auto"}}>
+              Next →
+            </button>
+          ) : (
+            <button className={`btn btn-primary ${submitting?"btn-loading":""}`}
+              onClick={submitTest} disabled={submitting} style={{marginLeft:"auto"}}>
+              {!submitting&&<><Icon name="check" size={14}/> Submit All</>}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+
+  /* Result Phase */
+  if (phase === "result" && result) return (
+    <div className="page-content fade-up">
+      <div className="page-title">Test Results</div>
+      <div className="page-subtitle">Completed on {new Date().toLocaleDateString()}</div>
+
+      <div className="card-grid grid-2" style={{marginBottom:24}}>
+        <div className="card" style={{display:"flex",alignItems:"center",gap:28}}>
+          <div style={{position:"relative",width:120,height:120,flexShrink:0}}>
+            <svg width="120" height="120" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--ink-3)" strokeWidth="10"/>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--accent)" strokeWidth="10"
+                strokeDasharray={`${(result.percentage/100)*314} 314`}
+                strokeLinecap="round" transform="rotate(-90 60 60)"/>
+            </svg>
+            <div style={{position:"absolute",inset:0,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center"}}>
+              <span style={{fontFamily:"'Syne',sans-serif",fontSize:24,fontWeight:800}}>{result.score?.toFixed(1)}</span>
+              <span style={{fontSize:11,color:"var(--muted)"}}>/ 10</span>
+            </div>
+          </div>
+          <div>
+            <div style={{fontFamily:"'Syne',sans-serif",fontSize:32,fontWeight:800,color:result.percentage>=70?"var(--mint)":result.percentage>=50?"var(--amber)":"var(--rose)"}}>
+              {result.percentage}%
+            </div>
+            <div style={{fontSize:13,color:"var(--muted)",marginTop:4}}>
+              {result.questions_attempted}/{result.questions_total} answered
+            </div>
+            <div style={{marginTop:12}}>
+              <span className={`badge ${result.percentage>=70?"badge-mint":result.percentage>=50?"badge-amber":"badge-rose"}`}>
+                {result.percentage>=70?"Excellent!":result.percentage>=50?"Good effort":"Keep practicing"}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="card">
+          <div style={{fontSize:13,color:"var(--muted)",fontWeight:600,marginBottom:12}}>AI Feedback</div>
+          <p style={{fontSize:14,color:"var(--text-2)",lineHeight:1.6}}>{result.report?.overall_feedback}</p>
+        </div>
+      </div>
+
+      <div className="card-grid grid-3" style={{marginBottom:24}}>
+        <div className="card">
+          <div className="report-section">
+            <h3><span style={{color:"var(--mint)"}}>↑</span> Strengths</h3>
+            {result.report?.strengths?.map((s,i)=>(
+              <div key={i} className="report-item strength"><Icon name="check" size={12}/> {s}</div>
+            ))}
+          </div>
+        </div>
+        <div className="card">
+          <div className="report-section">
+            <h3><span style={{color:"var(--rose)"}}>↓</span> Weaknesses</h3>
+            {result.report?.weaknesses?.map((w,i)=>(
+              <div key={i} className="report-item weakness"><Icon name="x" size={12}/> {w}</div>
+            ))}
+          </div>
+        </div>
+        <div className="card">
+          <div className="report-section">
+            <h3><span style={{color:"var(--amber)"}}>→</span> Improvements</h3>
+            {result.report?.improvements?.map((imp,i)=>(
+              <div key={i} className="report-item improve"><Icon name="zap" size={12}/> {imp}</div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="card">
+        <h3 className="font-syne" style={{fontSize:15,fontWeight:700,marginBottom:16}}>Question-by-question Review</h3>
+        {Object.entries(result.evaluations || {}).map(([qId, ev]) => (
+          <div key={qId} className={`q-eval-card ${ev.is_correct?"correct":"incorrect"}`}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:8}}>
+              <div style={{fontSize:14,fontWeight:500,flex:1,paddingRight:12}}>{ev.question}</div>
+              <div style={{fontFamily:"'Syne',sans-serif",fontSize:15,fontWeight:700,color:ev.score>=7?"var(--mint)":ev.score>=5?"var(--amber)":"var(--rose)",flexShrink:0}}>
+                {ev.score}/10
+              </div>
+            </div>
+            <div style={{fontSize:12,color:"var(--muted)",marginBottom:6}}>Your answer: <span style={{color:"var(--text-2)"}}>{ev.student_answer === "__skipped__" ? "Skipped" : ev.student_answer || "No answer"}</span></div>
+            <div style={{fontSize:12,color:"var(--accent-2)",marginBottom:6}}>Correct: <span style={{color:"var(--text-2)"}}>{ev.correct_answer}</span></div>
+            <div style={{fontSize:12,color:"var(--text-2)",borderTop:"1px solid var(--border)",paddingTop:8,marginTop:8}}>{ev.feedback}</div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{marginTop:20,display:"flex",gap:10}}>
+        <button className="btn btn-primary" onClick={()=>setPhase("setup")}>
+          <Icon name="plus" size={14}/> New Test
+        </button>
+      </div>
+    </div>
+  );
+
+  return null;
+}
+
+/* ──────────────────────── History Page ─────────────────────────────── */
+function HistoryPage() {
+  const toast = useToast();
+  const [tests, setTests] = useState([]);
+  const [selected, setSelected] = useState(null);
+  const [report, setReport] = useState(null);
+
+  useEffect(()=>{ api.get("/test/history").then(setTests).catch(()=>{}); },[]);
+
+  const loadReport = async (testId) => {
+    try {
+      const d = await api.get(`/test/${testId}/report`);
+      setReport(d); setSelected(testId);
+    } catch(e) { toast(e.message,"error"); }
+  };
+
+  return (
+    <div className="page-content fade-up">
+      <div className="page-title">Test History</div>
+      <div className="page-subtitle">Your complete academic performance record.</div>
+
+      {tests.length === 0 ? (
+        <div className="empty-state">
+          <Icon name="chart" size={48}/>
+          <h3>No test history</h3>
+          <p>Take your first test to see results here.</p>
+        </div>
+      ) : (
+        <div className="card-grid grid-2">
+          {tests.map(t => (
+            <div key={t.id} className="card" style={{cursor:"pointer"}} onClick={()=>loadReport(t.id)}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
+                <div>
+                  <div style={{fontSize:15,fontWeight:600,marginBottom:4}}>{t.title}</div>
+                  <div style={{fontSize:12,color:"var(--muted)"}}>
+                    {t.document_name || "All documents"} · {t.completed_at?.slice(0,10) || t.started_at?.slice(0,10)}
+                  </div>
+                  {t.subject && <span className="badge badge-purple" style={{marginTop:8}}>{t.subject}</span>}
+                </div>
+                <div style={{textAlign:"right"}}>
+                  {t.status === "completed" ? (
+                    <>
+                      <div style={{fontFamily:"'Syne',sans-serif",fontSize:24,fontWeight:800,
+                        color:t.score>=7?"var(--mint)":t.score>=5?"var(--amber)":"var(--rose)"}}>
+                        {t.score?.toFixed(1)}/10
+                      </div>
+                      <div style={{fontSize:11,color:"var(--muted)"}}>
+                        {Math.round((t.score/t.total)*100)}%
+                      </div>
+                    </>
+                  ) : (
+                    <span className="badge badge-amber">{t.status}</span>
+                  )}
+                </div>
+              </div>
+              <div style={{marginTop:12}}>
+                <div className="progress-bar">
+                  <div className="progress-fill" style={{width:`${Math.round((t.score/t.total)*100)}%`, background: t.score>=7?"var(--mint)":t.score>=5?"var(--amber)":"var(--rose)"}}/>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Report Modal */}
+      {report && (
+        <div className="modal-overlay" onClick={()=>setReport(null)}>
+          <div className="modal" onClick={e=>e.stopPropagation()}>
+            <div style={{position:"relative"}}>
+              <button className="close-btn" style={{position:"absolute",top:-10,right:-10}} onClick={()=>setReport(null)}>
+                <Icon name="x" size={14}/>
+              </button>
+              <h2>{report.title}</h2>
+              <div style={{fontSize:13,color:"var(--muted)",marginBottom:20}}>{report.completed_at?.slice(0,10)}</div>
+
+              <div style={{display:"flex",gap:16,marginBottom:20}}>
+                <div style={{fontFamily:"'Syne',sans-serif",fontSize:36,fontWeight:800,color:report.score>=7?"var(--mint)":report.score>=5?"var(--amber)":"var(--rose)"}}>
+                  {report.score?.toFixed(1)}/10
+                </div>
+                <div style={{flex:1}}>
+                  <div className="progress-bar" style={{marginTop:12}}>
+                    <div className="progress-fill" style={{width:`${Math.round((report.score/report.total)*100)}%`}}/>
+                  </div>
+                  <div style={{fontSize:12,color:"var(--muted)",marginTop:4}}>{Math.round((report.score/report.total)*100)}% overall</div>
+                </div>
+              </div>
+
+              {report.report?.overall_feedback && (
+                <div style={{background:"var(--ink-3)",borderRadius:10,padding:14,marginBottom:16,fontSize:13,color:"var(--text-2)",lineHeight:1.6}}>
+                  {report.report.overall_feedback}
+                </div>
+              )}
+
+              {report.report?.strengths?.length > 0 && (
+                <div style={{marginBottom:12}}>
+                  <div style={{fontSize:11,fontWeight:700,color:"var(--mint)",marginBottom:6,letterSpacing:"0.06em",textTransform:"uppercase"}}>Strengths</div>
+                  {report.report.strengths.map((s,i)=><div key={i} className="report-item strength"><Icon name="check" size={12}/>{s}</div>)}
+                </div>
+              )}
+              {report.report?.weaknesses?.length > 0 && (
+                <div style={{marginBottom:12}}>
+                  <div style={{fontSize:11,fontWeight:700,color:"var(--rose)",marginBottom:6,letterSpacing:"0.06em",textTransform:"uppercase"}}>Weaknesses</div>
+                  {report.report.weaknesses.map((w,i)=><div key={i} className="report-item weakness"><Icon name="x" size={12}/>{w}</div>)}
+                </div>
+              )}
+              {report.report?.improvements?.length > 0 && (
+                <div>
+                  <div style={{fontSize:11,fontWeight:700,color:"var(--amber)",marginBottom:6,letterSpacing:"0.06em",textTransform:"uppercase"}}>Improvements</div>
+                  {report.report.improvements.map((imp,i)=><div key={i} className="report-item improve"><Icon name="zap" size={12}/>{imp}</div>)}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ──────────────────────── Chat Page ─────────────────────────────────── */
+function ChatPage() {
+  const toast = useToast();
+  const { user } = useAuth();
+  const [messages, setMessages] = useState([{role:"assistant",content:"Hi! I'm your AI study assistant. Ask me anything about your uploaded documents, or ask for help understanding a topic. I remember your past performance too!"}]);
+  const [input, setInput] = useState("");
+  const [docs, setDocs] = useState([]);
+  const [docId, setDocId] = useState("");
+  const [model, setModel] = useState("groq");
+  const [loading, setLoading] = useState(false);
+  const bottomRef = useRef();
+
+  useEffect(()=>{ api.get("/upload/documents").then(setDocs).catch(()=>{}); },[]);
+  useEffect(()=>{ bottomRef.current?.scrollIntoView({behavior:"smooth"}); },[messages]);
+
+  const send = async () => {
+    if (!input.trim() || loading) return;
+    const msg = input.trim(); setInput("");
+    setMessages(m=>[...m,{role:"user",content:msg}]);
+    setLoading(true);
+    try {
+      const d = await api.post("/chat/message", { message: msg, doc_id: docId||null, model });
+      setMessages(m=>[...m,{role:"assistant",content:d.response}]);
+    } catch(e) {
+      setMessages(m=>[...m,{role:"assistant",content:`Error: ${e.message}`}]);
+    }
+    setLoading(false);
+  };
+
+  const initials = user?.name?.split(" ").map(n=>n[0]).join("").toUpperCase().slice(0,2)||"U";
+
+  return (
+    <div style={{display:"flex",flexDirection:"column",height:"calc(100vh - 57px)"}}>
+      {/* Toolbar */}
+      <div style={{padding:"12px 24px",borderBottom:"1px solid var(--border)",display:"flex",alignItems:"center",gap:12,background:"var(--ink-2)"}}>
+        <div style={{flex:1}}>
+          <select className="input" style={{maxWidth:260}} value={docId} onChange={e=>setDocId(e.target.value)}>
+            <option value="">Chat about all documents</option>
+            {docs.map(d=><option key={d.id} value={d.id}>{d.original_name}</option>)}
+          </select>
+        </div>
+        <ModelToggle value={model} onChange={setModel}/>
+        <button className="btn btn-ghost btn-sm" onClick={async()=>{await api.del(`/chat/clear${docId?`?doc_id=${docId}`:""}`);setMessages([{role:"assistant",content:"Chat cleared! How can I help?"}]);}}>
+          Clear
+        </button>
+      </div>
+
+      {/* Messages */}
+      <div className="chat-messages" style={{flex:1,overflowY:"auto",padding:"24px",gap:"16px",display:"flex",flexDirection:"column"}}>
+        {messages.map((m,i)=>(
+          <div key={i} className={`message ${m.role}`}>
+            {m.role==="assistant"
+              ? <div className="msg-avatar" style={{background:"rgba(111,94,249,0.15)",color:"var(--accent-2)"}}><Icon name="brain" size={14}/></div>
+              : <div className="msg-avatar" style={{background:user?.avatar_color||"#6366f1",fontSize:11,fontWeight:700}}>{initials}</div>
+            }
+            <div className="msg-bubble" style={{whiteSpace:"pre-wrap"}}>{m.content}</div>
+          </div>
+        ))}
+        {loading && (
+          <div className="message assistant">
+            <div className="msg-avatar" style={{background:"rgba(111,94,249,0.15)",color:"var(--accent-2)"}}><Icon name="brain" size={14}/></div>
+            <div className="msg-bubble">
+              <span style={{display:"inline-flex",gap:3,alignItems:"center"}}>
+                {[0,1,2].map(i=><span key={i} style={{width:6,height:6,borderRadius:"50%",background:"var(--muted-2)",display:"inline-block",animation:`pulse ${0.6+i*0.15}s ease-in-out infinite`}}/>)}
+              </span>
+            </div>
+          </div>
+        )}
+        <div ref={bottomRef}/>
+      </div>
+
+      {/* Input */}
+      <div className="chat-input-area">
+        <div className="chat-input-row">
+          <textarea className="chat-input" rows={1} placeholder="Ask about your study material…"
+            value={input} onChange={e=>setInput(e.target.value)}
+            onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}}}/>
+          <button className="btn btn-primary" onClick={send} disabled={loading||!input.trim()}>
+            <Icon name="send" size={14}/>
+          </button>
+        </div>
+        <div style={{fontSize:11,color:"var(--muted)",marginTop:6}}>Press Enter to send · Shift+Enter for new line · RAG-powered contextual answers</div>
+      </div>
+    </div>
+  );
+}
+
+/* ──────────────────────── Main App ──────────────────────────────────── */
+function App() {
+  const { user, loading } = useAuth();
+  const [page, setPage] = useState("dashboard");
+
+  if (loading) return (
+    <div style={{display:"flex",alignItems:"center",justifyContent:"center",minHeight:"100vh",flexDirection:"column",gap:16}}>
+      <div style={{width:40,height:40,border:"3px solid var(--border-2)",borderTop:"3px solid var(--accent)",borderRadius:"50%",animation:"spin 0.7s linear infinite"}}/>
+      <p style={{color:"var(--muted)",fontSize:13}}>Loading StudyMind…</p>
+    </div>
+  );
+
+  if (!user) return <AuthPage />;
+
+  const pages = { dashboard:<Dashboard setPage={setPage}/>, documents:<DocumentsPage/>, questions:<QuestionsPage/>, test:<TestPage/>, history:<HistoryPage/>, chat:<ChatPage/> };
+
+  const topbarTitles = { dashboard:"Dashboard", documents:"Documents", questions:"Q&A Bank", test:"Take a Test", history:"Test History", chat:"AI Chatbot" };
+
+  return (
+    <div className="app-shell">
+      <Sidebar page={page} setPage={setPage}/>
+      <main className="main">
+        <div className="topbar">
+          <h2 style={{fontFamily:"'Syne',sans-serif",fontSize:15,fontWeight:700}}>{topbarTitles[page]}</h2>
+          <div style={{display:"flex",alignItems:"center",gap:8}}>
+            <div style={{width:7,height:7,borderRadius:"50%",background:"var(--mint)"}}/>
+            <span style={{fontSize:12,color:"var(--muted)"}}>RAG Active</span>
+          </div>
+        </div>
+        {pages[page]}
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <AuthProvider>
+    <ToastProvider>
+      <App/>
+    </ToastProvider>
+  </AuthProvider>
+);
+</script>
+</body>
+</html>
